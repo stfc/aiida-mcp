@@ -33,6 +33,8 @@ def test_all_tools_are_registered():
         "query_nodes",
         "get_node_content",
         "get_aiidalab_status",
+        "list_aiidalab_apps",
+        "get_aiidalab_url",
         "list_profiles",
         "rescan_plugins",
     }

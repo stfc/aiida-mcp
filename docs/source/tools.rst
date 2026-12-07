@@ -38,6 +38,11 @@ Read-only tools
      - Lists all configured AiiDA profiles, showing the current and default ones.
    * - ``get_aiidalab_status``
      - Reports whether an AiiDAlab server is running locally, and its URL. See `Detecting AiiDAlab`_.
+   * - ``list_aiidalab_apps``
+     - Lists installed AiiDAlab apps and which pages they have. See `Detecting AiiDAlab`_.
+   * - ``get_aiidalab_url``
+     - Builds a URL to the AiiDAlab home page, or an app's main or history page, optionally scoped to a
+       process. See `Detecting AiiDAlab`_.
    * - ``describe_mlip_sp_calcjob``
      - Describes the MLIP single point calcjob.
    * - ``describe_mlip_opt_calcjob``
@@ -315,3 +320,19 @@ Possible results:
 
 This only detects a server running in the same Python environment as the MCP server; it will not see an
 AiiDAlab instance running in a different container or on a remote machine.
+
+``list_aiidalab_apps`` (:func:`aiida_mcp.aiidalab.list_apps`) and ``get_aiidalab_url``
+(:func:`aiida_mcp.aiidalab.get_url`) build on this to navigate within a detected server. AiiDAlab apps
+are installed under ``<root_dir>/apps/<slug>/``; ``list_aiidalab_apps`` scans that directory and reports
+each app's slug, title (from its ``metadata.json``, falling back to the slug) and whether it has a main
+page and/or a history page. ``get_aiidalab_url`` then builds a URL to the AiiDAlab home page
+(``app=None``), or to an installed app's main or history page (``app=<slug>``, ``page="main"`` or
+``"history"``), reusing ``get_aiidalab_status``'s detected URL and access token. Like
+``get_aiidalab_status``, it only ever returns a URL string — the MCP server has no browser of its own to
+open it in.
+
+A history page can optionally be scoped to a process with ``process_uuid`` or ``process_pk``, appended as
+a ``uuid``/``pk`` query parameter. This only has an effect if the target app's history page was itself
+built to read that parameter (as ``aiidalab-cif2j``'s now is) — it is not a feature AiiDAlab provides for
+every app, so ``get_aiidalab_url`` cannot verify that the resulting link does anything beyond opening the
+plain history page.

@@ -207,6 +207,55 @@ def get_aiidalab_status() -> dict:
 
 
 @mcp.tool()
+def list_aiidalab_apps() -> dict:
+    """List installed AiiDAlab apps and which pages they have.
+
+    Returns
+    -------
+    dict
+        A summary of each app installed under the detected server's apps
+        directory: its slug, title, and whether it has a main page and/or a
+        history page.
+    """
+    return aiidalab.list_apps()
+
+
+@mcp.tool()
+def get_aiidalab_url(
+    app: str | None = None,
+    page: str = "main",
+    process_uuid: str | None = None,
+    process_pk: int | None = None,
+) -> dict:
+    """Build a URL to the AiiDAlab home page, or an app's main or history page.
+
+    Parameters
+    ----------
+    app : str or None
+        Slug of an installed app, as shown by list_aiidalab_apps. If None,
+        builds a URL to the AiiDAlab home page instead.
+    page : str
+        Either "main" or "history". Ignored when app is None.
+    process_uuid : str or None
+        If given, scopes the history page to this process by appending it as
+        a uuid query parameter. Only valid together with page="history".
+        Only takes effect if the target app's history page was built to read
+        this parameter; it is not a built-in AiiDAlab mechanism.
+    process_pk : int or None
+        Like process_uuid, but appended as a pk query parameter instead.
+        Ignored if process_uuid is also given.
+
+    Returns
+    -------
+    dict
+        The built URL (with access token and any process query parameters).
+    """
+    return aiidalab.get_url(
+        app=app, page=page, process_uuid=process_uuid, process_pk=process_pk
+    )
+
+
+@mcp.tool()
 def list_profiles() -> dict:
     """List all configured AiiDA profiles, showing the current and default ones.
 
