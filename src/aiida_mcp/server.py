@@ -389,8 +389,13 @@ def main() -> None:
         default="stdio",
         help="MCP transport to use (default: stdio)",
     )
+    parser.add_argument(
+        "--port",
+        default=8000,
+        help="MCP Server Port (default: 8000)",
+    )
     args = parser.parse_args()
-    mcp.run(transport=args.transport, host="0.0.0.0", port=8000)
+    mcp.run(transport=args.transport, host="0.0.0.0", port=args.port)
 
 
 if __name__ == "__main__":
