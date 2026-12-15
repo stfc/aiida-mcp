@@ -9,6 +9,7 @@ from aiida.manage import get_manager
 from aiida.manage.configuration import get_profile
 
 _lock = threading.Lock()
+_tool_lock = threading.RLock()
 
 
 def lock() -> threading.Lock:
@@ -20,6 +21,23 @@ def lock() -> threading.Lock:
         The lock used to serialise profile load and switch operations.
     """
     return _lock
+
+
+def tool_lock() -> threading.RLock:
+    """Return the lock serialising MCP tool calls.
+
+    The MCP SDK runs each sync tool in its own worker thread, but AiiDA's storage
+    session is not thread-safe, so concurrent tool calls must not touch it at once.
+    `aiida_mcp.serial.SerialMCPServer` holds this lock for the whole of every tool
+    call. It is separate from `lock`, which tools take via `ensure_profile`, and is
+    always acquired before it, so the two cannot deadlock.
+
+    Returns
+    -------
+    threading.RLock
+        The re-entrant lock held for the duration of each tool call.
+    """
+    return _tool_lock
 
 
 def ensure_profile() -> None:

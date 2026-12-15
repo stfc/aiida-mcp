@@ -198,7 +198,8 @@ Layout:
 ```
 src/aiida_mcp/
   server.py        MCP server, CLI and tool registration
-  connection.py    profile loading and status
+  serial.py        MCP server subclass that runs tool calls one at a time
+  connection.py    profile loading, status and locks
   processes.py     process tools
   nodes.py         computer, code and node tools
   profiles.py      profile listing, creation and switching
@@ -244,6 +245,15 @@ can live in any installed package — it does not need to live in this repo.
 A plugin's tools are registered only if its entry point module's `is_available()`
 returns `True`. Without the underlying AiiDA plugin package, the server runs and the
 tools are absent.
+
+Tool calls run one at a time. AiiDA's storage session is not thread-safe, but the MCP
+SDK runs each sync tool in its own worker thread, so a client making parallel tool calls
+could otherwise access the database from several threads at once and lock or corrupt it.
+`aiida_mcp.serial.SerialMCPServer` wraps every sync tool, including plugin tools
+registered with `@mcp.tool()`, to hold `connection.tool_lock()` for the whole call, so
+parallel calls are queued. Plugin tools need no locking of their own. A slow tool does
+delay the others until it finishes. Async tools are not wrapped, and must serialise
+their own AiiDA access.
 
 ## Troubleshooting
 

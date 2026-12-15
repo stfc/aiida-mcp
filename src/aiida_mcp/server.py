@@ -2,11 +2,11 @@
 
 import argparse
 
-from mcp.server.mcpserver import MCPServer
-
 from aiida_mcp import aiidalab, connection, nodes, plugins, processes, profiles
+from aiida_mcp.serial import SerialMCPServer
 
-mcp = MCPServer("aiida-mcp")
+# Serialises every tool call: AiiDA's storage session is not thread-safe.
+mcp = SerialMCPServer("aiida-mcp")
 
 
 @mcp.tool()
