@@ -198,11 +198,32 @@ def test_get_node_content_returns_float_value():
     assert result["content"] == 3.14
 
 
+def test_get_node_content_returns_bool_value():
+    """get_node_content returns a Bool node's value."""
+    node = orm.Bool(True).store()
+    result = nodes.get_node_content(node.pk)
+    assert result["content"] is True
+
+
+def test_get_node_content_returns_str_value():
+    """get_node_content returns a Str node's value."""
+    node = orm.Str("hello").store()
+    result = nodes.get_node_content(node.pk)
+    assert result["content"] == "hello"
+
+
 def test_get_node_content_returns_dict_value():
     """get_node_content returns a Dict node's dictionary."""
     node = orm.Dict({"a": 1, "b": [1, 2, 3]}).store()
     result = nodes.get_node_content(node.pk)
     assert result["content"] == {"a": 1, "b": [1, 2, 3]}
+
+
+def test_get_node_content_returns_list_value():
+    """get_node_content returns a List node's list."""
+    node = orm.List([1, "two", {"three": 3}]).store()
+    result = nodes.get_node_content(node.pk)
+    assert result["content"] == [1, "two", {"three": 3}]
 
 
 def test_get_node_content_returns_array_values():
@@ -246,6 +267,6 @@ def test_get_node_content_rejects_missing_node():
 
 def test_get_node_content_rejects_unsupported_node_type():
     """A node type without a content reader is a ToolError."""
-    node = orm.Str("not supported").store()
+    node = orm.Data().store()
     with pytest.raises(ToolError, match="only supported for:"):
         nodes.get_node_content(node.pk)

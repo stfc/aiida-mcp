@@ -33,7 +33,8 @@ Read-only tools
      - Finds nodes by ``node_type`` prefix, ``group`` label and ``extra_key``.
    * - ``get_node_content``
      - Returns the content of a node: file content for ``SinglefileData``, the value for
-       ``Int``/``Float``, the dictionary for ``Dict``, the named arrays for ``ArrayData``.
+       ``Int``/``Float``/``Bool``/``Str``, the dictionary for ``Dict``, the list for
+       ``List``, the named arrays for ``ArrayData``.
    * - ``list_profiles``
      - Lists all configured AiiDA profiles, showing the current and default ones.
    * - ``get_aiidalab_status``
@@ -59,10 +60,11 @@ Notes:
 - ``list_processes`` states are ``created``, ``waiting``, ``running``, ``finished``, ``excepted`` and
   ``killed``.
 - If the daemon is stopped, ``get_status`` does not check the broker, because connecting would block.
-- ``get_node_content`` only supports ``SinglefileData``, ``Int``, ``Float``, ``Dict`` and ``ArrayData``
-  nodes so far; other node types return an error naming the supported ones. File content over 1 MB is
-  truncated, content that cannot be decoded as UTF-8 text is returned base64-encoded, and each array in
-  an ``ArrayData`` over 1000 rows along its first axis is truncated.
+- ``get_node_content`` only supports ``SinglefileData``, ``Int``, ``Float``, ``Bool``, ``Str``,
+  ``Dict``, ``List`` and ``ArrayData`` nodes so far; other node types return an error naming the
+  supported ones. File content over 1 MB is truncated, content that cannot be decoded as UTF-8
+  text is returned base64-encoded, and each array in an ``ArrayData`` over 1000 rows along its
+  first axis is truncated.
 - Errors the caller can fix, such as an unknown state or a missing PK, are returned as short messages
   (see :func:`aiida_mcp.limits.clamp_limit` and the ``ToolError`` raised throughout
   :mod:`aiida_mcp.nodes` and :mod:`aiida_mcp.processes` for the pattern).

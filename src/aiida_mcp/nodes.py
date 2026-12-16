@@ -179,8 +179,8 @@ def get_node_content(pk: int) -> dict[str, Any]:
     -------
     dict[str, Any]
         The node's content. The exact shape depends on the node type; see
-        `_singlefile_content`, `_value_content`, `_dict_content` and
-        `_array_content`.
+        `_singlefile_content`, `_value_content`, `_dict_content`,
+        `_list_content` and `_array_content`.
 
     Raises
     ------
@@ -228,7 +228,9 @@ def _singlefile_content(node: orm.SinglefileData) -> dict[str, Any]:
     }
 
 
-def _value_content(node: orm.Int | orm.Float) -> dict[str, Any]:
+def _value_content(
+    node: orm.Int | orm.Float | orm.Bool | orm.Str,
+) -> dict[str, Any]:
     return {
         "pk": node.pk,
         "uuid": node.uuid,
@@ -243,6 +245,15 @@ def _dict_content(node: orm.Dict) -> dict[str, Any]:
         "uuid": node.uuid,
         "node_type": node.node_type,
         "content": node.get_dict(),
+    }
+
+
+def _list_content(node: orm.List) -> dict[str, Any]:
+    return {
+        "pk": node.pk,
+        "uuid": node.uuid,
+        "node_type": node.node_type,
+        "content": node.get_list(),
     }
 
 
@@ -273,6 +284,9 @@ _CONTENT_READERS = {
     orm.SinglefileData: _singlefile_content,
     orm.Int: _value_content,
     orm.Float: _value_content,
+    orm.Bool: _value_content,
+    orm.Str: _value_content,
     orm.Dict: _dict_content,
+    orm.List: _list_content,
     orm.ArrayData: _array_content,
 }
