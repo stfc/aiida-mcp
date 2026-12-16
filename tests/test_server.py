@@ -32,6 +32,7 @@ def test_all_tools_are_registered():
         "list_codes",
         "query_nodes",
         "get_node_content",
+        "get_provenance_graph",
         "get_aiidalab_status",
         "list_aiidalab_apps",
         "get_aiidalab_url",

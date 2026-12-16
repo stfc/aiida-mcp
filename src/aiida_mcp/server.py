@@ -2,7 +2,15 @@
 
 import argparse
 
-from aiida_mcp import aiidalab, connection, nodes, plugins, processes, profiles
+from aiida_mcp import (
+    aiidalab,
+    connection,
+    nodes,
+    plugins,
+    processes,
+    profiles,
+    provenance,
+)
 from aiida_mcp.serial import SerialMCPServer
 
 # Serialises every tool call: AiiDA's storage session is not thread-safe.
@@ -188,6 +196,55 @@ def get_node_content(pk: int) -> dict:
         The node's content, in a shape that depends on its type.
     """
     return nodes.get_node_content(pk)
+
+
+@mcp.tool()
+def get_provenance_graph(
+    pk: int,
+    ancestor_depth: int = 1,
+    descendant_depth: int = 1,
+    max_nodes: int = 100,
+    output_format: str = "json",
+) -> dict:
+    """Return the AiiDA provenance graph around a process or data node.
+
+    Follows incoming links (inputs, callers, creators) for ancestors and
+    outgoing links (outputs, called processes, created data) for
+    descendants, breadth-first. Nodes include their PK, type and label;
+    process nodes also include process label, state and exit status, and
+    simple data nodes (Int, Float, Str, Bool) include their value. Edges give
+    source PK, target PK, link type and link label.
+
+    Parameters
+    ----------
+    pk : int
+        Primary key of the root node.
+    ancestor_depth : int
+        Link hops to follow backwards (0 disables; capped at 10).
+    descendant_depth : int
+        Link hops to follow forwards (0 disables; capped at 10).
+    max_nodes : int
+        Maximum number of nodes to include (capped at 500). If reached, the
+        result has truncated set to true.
+    output_format : str
+        "json" for nodes and edges only, or "mermaid" / "dot" to also return
+        the graph as Mermaid flowchart or Graphviz DOT source in "rendered".
+        DOT uses AiiDA's own provenance styling (as in verdi node graph) when
+        the graphviz package is installed; "renderer" says whether AiiDA's
+        or the built-in fallback renderer was used.
+
+    Returns
+    -------
+    dict
+        The root PK, nodes, edges, truncation flag and optional rendering.
+    """
+    return provenance.get_provenance_graph(
+        pk,
+        ancestor_depth=ancestor_depth,
+        descendant_depth=descendant_depth,
+        max_nodes=max_nodes,
+        output_format=output_format,
+    )
 
 
 @mcp.tool()

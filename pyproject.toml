@@ -23,9 +23,9 @@ dependencies = ["mcp", "aiida-core>=2.7.4,<3"]
 
 [project.optional-dependencies]
 mlip = ["aiida-mlip"]
-aiidalab = ["jupyter-server"]
+aiidalab = ["jupyter-server", "graphviz"]
 docs = ["sphinx>=8.0.2", "piccolo-theme>=0.14.0", "sphinx-toolbox", "numpydoc"]
-test = ["pytest", "pytest-cov"]
+test = ["pytest", "pytest-cov", "graphviz"]
 
 [project.scripts]
 aiida-mcp = "aiida_mcp.server:main"
